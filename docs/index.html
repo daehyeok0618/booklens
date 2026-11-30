@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f0">
+  <meta name="description" content="영어 원서 PDF를 열고 단어의 한국어 뜻과 문장 구조를 살펴보세요.">
+  <title>Booklens · 영어 원서 읽기</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="module" src="./assets/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" data-icon="logo"></span>
+        <div><span class="brand-name">Booklens</span><span class="brand-caption">영어 원서 읽기</span></div>
+      </div>
+      <div class="header-actions">
+        <button class="button plain sample-button" id="sample-button" type="button"><span data-icon="book"></span>샘플 읽기</button>
+        <button class="button primary" id="open-pdf" type="button"><span data-icon="upload"></span>PDF 열기</button>
+        <input id="pdf-file" type="file" accept="application/pdf,.pdf" hidden>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <div class="book-header">
+      <div class="book-identity">
+        <div class="book-icon" data-icon="book"></div>
+        <div class="book-meta">
+          <p class="eyebrow" id="book-type">샘플 원서</p>
+          <h1 id="book-title" lang="en">The Lantern at Low Tide</h1>
+        </div>
+      </div>
+      <button class="button outlined mobile-vocabulary" id="mobile-vocabulary" type="button"><span data-icon="bookmark"></span>단어장<span class="count" id="mobile-count" hidden></span></button>
+      <div class="privacy-note"><span data-icon="shield"></span>PDF는 이 기기에서만 읽어요</div>
+    </div>
+    <p class="file-status" id="file-status" role="status" hidden></p>
+
+    <div class="reading-layout">
+      <section class="reader" aria-label="원서 뷰어">
+        <div class="reader-toolbar">
+          <div class="reader-modes" role="group" aria-label="보기 모드">
+            <button id="read-mode" type="button" class="mode selected" aria-pressed="true"><span data-icon="lines"></span>읽기 모드</button>
+            <button id="pdf-mode" type="button" class="mode" aria-pressed="false" hidden><span data-icon="file"></span>PDF 원본</button>
+          </div>
+          <div class="reader-tools" id="reader-tools" role="group" aria-label="본문 글자 크기">
+            <button id="text-smaller" type="button" class="icon-button size-button" aria-label="글자 작게" title="글자 작게">A<small>−</small></button>
+            <button id="text-larger" type="button" class="icon-button size-button" aria-label="글자 크게" title="글자 크게">A<small>+</small></button>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true"><div id="reading-progress"></div></div>
+        <div class="reader-body" id="reader-body" aria-busy="true"></div>
+        <nav class="pagination" aria-label="페이지 이동">
+          <button class="button outlined page-button" id="prev-page" type="button" disabled><span data-icon="left"></span>이전</button>
+          <form class="page-position" id="page-form">
+            <input type="number" id="page-number" aria-label="페이지 번호" min="1" max="3" step="1" inputmode="numeric" value="1" required>
+            <span class="page-separator">/</span><span id="page-total">3</span>
+          </form>
+          <button class="button outlined page-button" id="next-page" type="button">다음<span data-icon="right"></span></button>
+        </nav>
+      </section>
+
+      <aside class="companion" id="desktop-companion" aria-label="문장 해설 및 단어장">
+        <section id="companion-content" class="companion-content">
+          <div class="companion-header">
+            <div class="companion-heading"><span class="companion-icon" data-icon="spark"></span><h2>읽기 도우미</h2></div>
+            <button class="icon-button close-sheet" id="close-sheet" type="button" aria-label="읽기 도우미 닫기"><span data-icon="close"></span></button>
+          </div>
+          <div class="companion-tabs" role="tablist" aria-label="읽기 도우미 메뉴">
+            <button id="analysis-tab" type="button" role="tab" aria-selected="true" aria-controls="analysis-panel">문장 해설</button>
+            <button id="vocabulary-tab" type="button" role="tab" aria-selected="false" aria-controls="vocabulary-panel" tabindex="-1">단어장<span class="count" id="vocabulary-count" hidden></span></button>
+          </div>
+          <div role="tabpanel" id="analysis-panel" aria-labelledby="analysis-tab" tabindex="0"></div>
+          <div role="tabpanel" id="vocabulary-panel" aria-labelledby="vocabulary-tab" tabindex="0" hidden></div>
+        </section>
+      </aside>
+    </div>
+    <footer class="site-footer">
+      <p>영어 문장을 누르면 해설을 볼 수 있어요.</p>
+      <button class="text-button" type="button" id="about-button">이용 안내</button>
+    </footer>
+  </main>
+
+  <dialog id="mobile-companion" class="sheet" aria-label="읽기 도우미"></dialog>
+  <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-title">
+    <form method="dialog" class="about-content">
+      <div class="companion-heading"><span class="companion-icon" data-icon="info"></span><h2 id="about-title">Booklens 이용 안내</h2></div>
+      <p>텍스트를 선택할 수 있는 영어 PDF를 열고 읽기 모드에서 문장을 눌러 보세요. 해설에 있는 영어 단어를 누르면 한국어 뜻을 볼 수 있고, 단어장에 담을 수도 있어요.</p>
+      <p>문법은 품사와 패턴을 바탕으로 설명해요. 복잡한 구문이나 문맥에 따른 뜻은 다를 수 있습니다. 이미지로 스캔된 페이지는 PDF 원본에서 볼 수 있어요.</p>
+      <p>PDF와 문장은 브라우저에서 처리합니다. 단어장과 읽던 페이지는 이 브라우저에 저장돼요. 어려운 문장은 질문을 복사해 쓰던 ChatGPT 대화에 붙여넣을 수 있어요.</p>
+      <p class="credits">사전 출처 <a href="./assets/dictionary/ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">Open English-Korean Dictionary 및 한국어 위키낱말사전</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)</p>
+      <button class="button primary" type="submit">닫기</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript><p class="noscript">Booklens를 사용하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+</body>
+</html>
